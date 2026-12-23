@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { connection } from "next/server";
+import { ArrowRight, MapPin } from "lucide-react";
+import { CityPicker } from "@/components/CityPicker";
+import { NewsFeed } from "@/components/NewsFeed";
+import { BusinessGrid } from "@/components/BusinessGrid";
+import { EventList } from "@/components/EventList";
+import { CitySearch } from "@/components/CitySearch";
+import { CategoryNavigation } from "@/components/navigation/CategoryNavigation";
+import { getDemoOffers, getFeaturedBusinesses, getUpcomingEvents, getWeeklyNews } from "@/data/repositories";
+import { OfferCard } from "@/components/cards/OfferCard";
+import { HomePersonalisation } from "@/components/personal/Personalisation";
+import { getSelectedCity } from "@/lib/selectedCity";
+import { makeNewsFeed } from "@/lib/newsFeed";
+import { getLocalCityNews } from "@/lib/curation/cityNews";
+
+export const metadata: Metadata = {
+  title: { absolute: "Townza - Discover your city" },
+  description: "Discover local news, places and events in your city.",
+  alternates: { canonical: "/" },
+};
+
+export default async function Home() {
+  await connection();
+  const city = await getSelectedCity();
+  const now = new Date();
+  const { items, error: databaseError } = await getLocalCityNews(city.slug, now);
+  const latest = makeNewsFeed(city.slug, getWeeklyNews(now), items, now).slice(0, 5);
+  const cityEvents = getUpcomingEvents(now).filter(event => event.city.toLowerCase() === city.name.toLowerCase()).slice(0, 4);
+  const cityPlaces = getFeaturedBusinesses().filter(place => place.city.toLowerCase() === city.name.toLowerCase()).slice(0, 3);
+  const newsSection = <section className="section container">
+    <div className="section-heading">
+      <div><p className="eyebrow">Local news</p><h2>News from {city.name}</h2></div>
+      <Link className="text-link" href="/news">View all news <ArrowRight size={16} /></Link>
+    </div>
+    {databaseError && <p className="curation-error" role="alert">{databaseError}</p>}
+    {latest.length ? <NewsFeed items={latest} timeZone={city.timeZone} /> :
+      <p className="empty-state">No recent stories for {city.name} are available right now.</p>}
+    {latest.some(item => item.aiGenerated) && <p>AI summaries may contain errors. Read the original source for details.</p>}
+  </section>;
+  return (
+    <div className="home-page">
+      <section className="hero">
+        {city.slug === "siliguri" && <Image src="/images/city/sevoke-river.jpg" alt="Forested hills and river at Sevoke, near Siliguri"
+          fill preload fetchPriority="high" sizes="100vw" className="hero-photo" />}
+        <div className="container hero-content">
+          <p className="eyebrow"><MapPin size={15} /> Discover {city.name}</p>
+          <h1>Your city has <em>more going on.</em></h1>
+          <p>Choose your city to see what&apos;s happening near you.</p>
+          <CityPicker city={city} />
+          {city.slug === "siliguri" ? <CitySearch /> :
+            <Link href="/news" className="source-link hero-news-link">Explore {city.name} news <ArrowRight size={16} /></Link>}
+        </div>
+        {city.slug === "siliguri" && <a className="hero-credit" href="https://unsplash.com/photos/a-river-running-through-a-forest-klbsBddFz4E">
+          Sevoke · Boudhayan Bardhan / Unsplash
+        </a>}
+      </section>
+      {city.slug === "siliguri" ? <>
+      <section className="container discovery">
+        <h2>What are you in the <em>mood</em> for?</h2>
+        <CategoryNavigation eagerFirstImage />
+      </section>
+      <HomePersonalisation />
+      <section className="section container">
+        <div className="section-heading">
+          <div><p className="eyebrow">On the calendar</p><h2>Happening in Siliguri</h2></div>
+          <Link className="text-link" href="/events">View all events <ArrowRight size={16} /></Link>
+        </div>
+        <EventList events={getUpcomingEvents(now).slice(0, 4)} now={now} />
+      </section>
+      <section className="section section-tinted">
+        <div className="container">
+          <div className="section-heading">
+            <div><p className="eyebrow">Townza picks</p><h2>Restaurants &amp; pubs</h2></div>
+            <div className="section-links">
+              <Link className="text-link" href="/explore/restaurants">View all restaurants <ArrowRight size={16} /></Link>
+              <Link className="text-link" href="/explore/pubs">View all pubs <ArrowRight size={16} /></Link>
+            </div>
+          </div>
+          <BusinessGrid places={getFeaturedBusinesses().slice(0, 3)} />
+        </div>
+      </section>
+      {newsSection}
+      <section className="container offers">
+        <div className="section-heading">
+          <div><h2>Demo offers</h2><p>Fictional examples only. No business approval or redemption.</p></div>
+          <Link href="/offers" className="text-link">All demo offers <ArrowRight size={16} /></Link>
+        </div>
+        <div className="news-grid">
+          {getDemoOffers().slice(0, 3).map(offer => <OfferCard key={offer.id} offer={offer} />)}
+        </div>
+      </section>
+      </> : <>
+        <section className="container discovery">
+          <h2>Explore {city.name}</h2>
+          <CategoryNavigation eagerFirstImage />
+        </section>
+        {cityEvents.length > 0 && <section className="section container">
+          <div className="section-heading"><h2>Happening in {city.name}</h2><Link className="text-link" href="/events">View all events <ArrowRight size={16} /></Link></div>
+          <EventList events={cityEvents} now={now} />
+        </section>}
+        {cityPlaces.length > 0 && <section className="section section-tinted"><div className="container">
+          <div className="section-heading"><h2>Restaurants &amp; pubs in {city.name}</h2></div>
+          <BusinessGrid places={cityPlaces} />
+        </div></section>}
+        {newsSection}
+      </>}
+    </div>
+  );
+}

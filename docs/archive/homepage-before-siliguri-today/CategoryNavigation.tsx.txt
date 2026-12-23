@@ -1,0 +1,16 @@
+import { discoveryCategories } from "@/config/categories";
+import { CategoryCard } from "@/components/cards/CategoryCard";
+
+export function CategoryNavigation({ eagerFirstImage = false }: { eagerFirstImage?: boolean }) {
+  return (
+    <nav className="category-grid" id="categories" aria-label="Explore by category">
+      {discoveryCategories.map((category, index) => (
+        <CategoryCard
+          key={category.title}
+          {...category}
+          loading={eagerFirstImage && index === 0 ? "eager" : "lazy"}
+        />
+      ))}
+    </nav>
+  );
+}

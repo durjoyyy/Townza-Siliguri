@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { EventList } from "@/components/EventList";
+import { getEventsThisMonth, getPastEvents, getUpcomingEvents } from "@/data/repositories";
+import { eventDateRangeError, eventInDateRange, eventInPeriod, eventLocality } from "@/lib/eventFilters";
+import { readFilters, type DirectoryQuery } from "@/lib/directoryFilters";
+import { EventFilters } from "@/components/EventFilters";
+import { SearchBox } from "@/components/personal/SearchExperience";
+import { eventCategories } from "@/lib/eventCategories";
+import { eventStatus } from "@/data/repositories";
+import { getSelectedCity } from "@/lib/selectedCity";
+
+export const metadata: Metadata = { title: "Events", description: "Upcoming events and festivals in your city." };
+
+const periods = { upcoming: "Upcoming", today: "Today", tomorrow: "Tomorrow", weekend: "This weekend", week: "This week", nextweek: "Next week", month: "This month", past: "Past events" } as const;
+
+function isPeriod(value: string): value is keyof typeof periods {
+  return Object.hasOwn(periods, value);
+}
+
+export default async function EventsPage({ searchParams }: { searchParams: Promise<DirectoryQuery & { when?: string | string[] }> }) {
+  const params = await searchParams;
+  const city = await getSelectedCity();
+  const { when, price, status, from, to, category, query, area } = readFilters(params);
+  const period = isPeriod(when) ? when : "upcoming";
+  const now = new Date();
+  const dateRangeError = eventDateRangeError(from, to);
+  const inCity = (event: { city: string }) => event.city.toLowerCase() === city.name.toLowerCase();
+  const upcoming = getUpcomingEvents(now).filter(inCity);
+  const allEvents = period === "past" || status === "past" || status === "cancelled" ? getPastEvents(now).filter(inCity) : upcoming;
+  const available = allEvents;
+  const events = available.filter(event => eventInPeriod(event, period, now) && eventInDateRange(event, from, to) &&
+    (!category || event.category === category) &&
+    (!area || eventLocality(event) === area) &&
+    (!price || (event.priceType ?? (event.priceLabel ? (/free/i.test(event.priceLabel) ? "free" : "paid") : "unannounced")) === price) &&
+    (!status || (status === "past" ? eventStatus(event, now) === "past" : eventStatus(event, now) === status)) &&
+    [event.title, event.venue, event.address, event.locality ?? "", event.organizer ?? "", event.description, event.category].some(value => value.toLowerCase().includes(query.toLowerCase())));
+  const base = !category && !query && !area && !price && !status && !from && !to && (period === "upcoming" || period === "past");
+  const featured = upcoming.filter(event => event.featured).slice(0, 3);
+  const thisWeek = upcoming.filter(event => eventInPeriod(event, "week", now));
+  const thisMonth = getEventsThisMonth(now).filter(inCity);
+  return (
+    <>
+      <header className="page-header"><div className="container"><p className="eyebrow">Around the city</p><h1>What&apos;s happening in {city.name}?</h1><p>Discover events, experiences and activities around your city.</p>{city.slug === "siliguri" && <><SearchBox /><Link className="source-link" href="/events/submit">List an event</Link></>}</div></header>
+      <section className="section container">
+        {base && period === "upcoming" && featured.length > 0 && <div className="section-heading"><h2>Featured events</h2></div>}
+        {base && period === "upcoming" && featured.length > 0 && <EventList events={featured} now={now} />}
+        <div className="section-heading"><h2>{period === "past" ? "Past events" : period === "upcoming" ? "Explore events" : periods[period]}</h2></div>
+        <EventFilters key={JSON.stringify(params)} events={available} now={now} filters={{
+          category,
+          area,
+          price,
+          status,
+          when: period === "upcoming" ? "" : period,
+          from,
+          to,
+          query,
+        }} />
+        {dateRangeError && <p className="auth-error" role="alert">{dateRangeError}</p>}
+        <p aria-live="polite">{events.length} {events.length === 1 ? "event" : "events"}</p>
+        {events.length ? <EventList events={events} now={now} directory /> :
+          <p className="empty-state">No events listed for this period.</p>}
+        {base && period === "upcoming" && <>
+          <section className="recent-section"><div className="section-heading"><h2>This week</h2><Link className="text-link" href="/events?when=week">Browse this week</Link></div><EventList events={thisWeek.slice(0, 5)} now={now} /></section>
+          <section className="recent-section"><div className="section-heading"><h2>Explore by category</h2></div><div className="event-category-grid">{eventCategories.filter(item => item.matches.some(category => upcoming.some(event => event.category === category))).map(item => <Link className="category-card" key={item.slug} href={`/events/categories/${item.slug}`}><strong>{item.title}</strong><span>Browse events →</span></Link>)}</div></section>
+          {thisMonth.length > 0 && <section className="recent-section"><div className="section-heading"><h2>This month</h2><Link className="text-link" href="/events?when=month">View all</Link></div><EventList events={thisMonth.slice(0, 5)} now={now} /></section>}
+          <section className="recent-section"><Link className="text-link" href="/events?when=past">Browse past events</Link></section>
+        </>}
+      </section>
+    </>
+  );
+}

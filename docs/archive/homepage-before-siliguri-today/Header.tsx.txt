@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { ChevronDown, MapPin, Search } from "lucide-react";
+import { discoveryCategories } from "@/config/categories";
+import type { CurationCity } from "@/config/curationCities";
+import { CityPicker } from "../CityPicker";
+import { MobileMenu } from "./MobileMenu";
+import { HeaderPersonal } from "../personal/HeaderPersonal";
+import { HeaderAuth } from "../auth/HeaderAuth";
+
+export function Header({ city }: { city: CurationCity }) {
+  return (
+    <header className="header">
+      <div className="container header-inner">
+        <Link className="brand" href="/" aria-label="Townza home">
+          <span className="brand-mark">T</span><span>TOWNZA</span>
+        </Link>
+        <nav className="desktop-nav" aria-label="Primary navigation">
+          {discoveryCategories.map((item) => (
+            <Link key={item.href} href={item.href}>{item.title}</Link>
+          ))}
+        </nav>
+        <div className="header-actions">
+          <details className="header-city">
+            <summary aria-label={`Current city: ${city.name}. Choose a city`}><MapPin size={16} aria-hidden="true" /><span>{city.name}</span><ChevronDown size={14} aria-hidden="true" /></summary>
+            <div className="header-city-panel"><p>Choose your city</p><CityPicker city={city} compact /></div>
+          </details>
+          <Link className="icon-button header-search" href="/search" aria-label={`Search ${city.name}`}><Search size={18} /></Link>
+          <HeaderPersonal />
+          <HeaderAuth />
+          <MobileMenu />
+        </div>
+      </div>
+    </header>
+  );
+}

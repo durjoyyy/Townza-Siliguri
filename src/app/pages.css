@@ -1,0 +1,163 @@
+/* Page signs, shopfronts, the explainer, and how each page uses a wide screen. */
+
+/* Hanging platform sign in every page header */
+.page-header > .container { --pad: clamp(26px, 4vw, 46px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 32px; border: 9px solid var(--board); padding: calc(var(--pad) - 9px) clamp(17px, 3.4vw, 46px); box-shadow: inset 0 0 0 3px var(--ink); }
+.station-board { border: 9px solid var(--board); padding: clamp(12px, 2.2vw, 25px); box-shadow: inset 0 0 0 3px var(--ink); }
+.page-sign { position: relative; display: grid; place-items: center; align-self: start; width: clamp(118px, 10vw, 156px); aspect-ratio: 1; margin-right: clamp(0px, 3vw, 60px); border-radius: 20px; background: var(--rail); color: white; box-shadow: inset 0 0 0 6px var(--rail), inset 0 0 0 9px white; transform-origin: 50% calc(var(--pad) * -1); }
+.page-sign::before { content: ""; position: absolute; inset-inline: 24%; bottom: 100%; height: calc(var(--pad) - 12px); border-inline: 6px solid var(--ink); }
+.page-sign svg { width: 50%; height: 50%; }
+
+/* Shopfronts for food and pubs */
+.shops { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 30px 22px; padding-inline: 6px; }
+.shop { --stripe: var(--orange); position: relative; display: flex; flex-direction: column; border-radius: 16px 16px 22px 22px; background: white; }
+.shop[data-kind="Pubs"], .awning[data-kind="Pubs"] { --stripe: var(--rail); }
+.awning { position: absolute; z-index: 2; top: -4px; inset-inline: -6px; height: 42px; border-radius: 12px 12px 0 0; background: repeating-linear-gradient(90deg, var(--stripe, var(--orange)) 0 26px, white 26px 52px); pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 13px) no-repeat, radial-gradient(circle 13px at 13px 0, #000 97%, transparent) 0 100% / 26px 14px repeat-x;
+  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 13px) no-repeat, radial-gradient(circle 13px at 13px 0, #000 97%, transparent) 0 100% / 26px 14px repeat-x; }
+.shop-window { position: relative; overflow: hidden; aspect-ratio: 16 / 11; border-radius: 16px 16px 0 0; background: var(--tint); }
+.shop-window img { width: 100%; height: 100%; object-fit: cover; }
+.shop > .save-control { position: absolute; z-index: 3; right: 14px; top: 0; margin-top: calc(68.75% - 22px); }
+.shop > .save-control .save-button { box-shadow: 0 0 0 5px white; }
+.shop .save-button:not([aria-pressed="true"], :hover) { background: var(--background); }
+.shop-body { flex: 1; padding: 18px 20px 20px; overflow-wrap: anywhere; }
+.shop-body h3 { padding-right: 46px; font-size: 25px; line-height: 1.08; }
+.shop-body h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.shop-body p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
+.ticket-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.shop-body .ticket-facts { margin-top: 12px; }
+.shop:focus-within { outline: 0; }
+.news-card .awning { top: 0; inset-inline: 0; height: 36px; }
+.article-cover-wrap { position: relative; padding-top: 4px; }
+.article-cover-wrap .awning { top: -4px; height: 64px; background-size: auto; }
+.home-places .shops { padding-top: 6px; }
+
+/* Local notes */
+.city-facts { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: clamp(24px, 4vw, 64px); margin-top: clamp(52px, 6vw, 84px); padding: clamp(24px, 4vw, 52px); border-radius: 26px; background: var(--rail); color: white; }
+.city-facts-heading > p { color: var(--board); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.city-facts h2 { margin-top: 12px; font-size: clamp(36px, 4.5vw, 64px); line-height: .95; }
+.city-facts-heading > span { display: block; max-width: 24ch; margin-top: 16px; line-height: 1.5; }
+.city-facts ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.city-facts li { display: flex; flex-direction: column; min-width: 0; border-top: 2px solid rgba(255,255,255,.55); padding-top: 15px; }
+.city-fact-number { color: var(--board); font: 800 24px/1 var(--font-display), sans-serif; }
+.city-facts h3 { margin-top: 18px; font-size: 24px; line-height: 1.1; }
+.city-facts li p { flex: 1; margin-top: 10px; color: white; font-size: 14px; line-height: 1.55; }
+.city-facts li a { align-self: flex-start; margin-top: 16px; padding-block: 8px; color: var(--board); font-size: 13px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+
+/* How it works: three stops on one line */
+.how ol { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 34px; padding-top: 48px; }
+.how ol::before { content: ""; position: absolute; top: 11px; left: 0; right: -50vw; height: 6px; background: var(--ink); }
+.how li { position: relative; }
+.how li::before { content: ""; position: absolute; top: -48px; left: 0; width: 28px; height: 28px; border: 6px solid var(--ink); border-radius: 50%; background: var(--board); }
+.how li:nth-child(2)::before { background: var(--pink); }
+.how li:nth-child(3)::before { background: var(--tea); }
+.how h2 { font-size: clamp(34px, 4.6vw, 56px); }
+.how h3 { font-size: 27px; }
+.how p { max-width: 44ch; margin-top: 8px; font-size: 16px; }
+.how { overflow: visible; }
+.site-main { overflow-x: clip; }
+.about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.about-grid h2 { font-size: 27px; }
+.about-grid p { margin-top: 8px; font-size: 16px; }
+.about-grid section { padding-top: 22px; border-top: 2px solid var(--ink); scroll-margin-top: 92px; }
+
+/* Forms get company instead of an empty half */
+.with-aside { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); align-items: start; gap: clamp(32px, 5vw, 80px); max-width: none; }
+.with-aside > div { display: grid; gap: 26px; min-width: 0; }
+.form-aside { position: sticky; top: 92px; padding: 30px; border-radius: 26px; background: var(--pink); color: var(--ink); }
+.form-aside h2 { font-size: 30px; }
+.form-aside ol { display: grid; gap: 18px; margin-top: 18px; counter-reset: step; }
+.form-aside li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; counter-increment: step; font-weight: 600; line-height: 1.5; }
+.form-aside li::before { content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: white; font: 800 18px/1 var(--font-display), sans-serif; padding-top: 3px; }
+.form-aside p { margin-top: 20px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.event-submission-form { width: 100%; }
+.login-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); align-items: stretch; gap: 20px; }
+.login-pitch { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: clamp(28px, 4vw, 56px); border-radius: 26px; background: var(--board); }
+.login-pitch h2 { font-size: clamp(38px, 5vw, 76px); line-height: .95; }
+.login-pitch p { max-width: 46ch; margin-top: 18px; color: var(--ink); font-size: 17px; font-weight: 600; }
+.login-pitch .engine { width: clamp(150px, 16vw, 240px); }
+.login-layout .auth-panel { width: 100%; margin: 0; }
+
+/* The footer paints the sky behind the hills, so no seam shows at either edge */
+.footer { --hills: clamp(90px, 15vw, 210px); background: linear-gradient(var(--background) calc(var(--hills) * .95), var(--ink) 0); }
+.hills { height: var(--hills); margin-block: 0 -2px; background: none; }
+
+/* Laptop and up: extra columns, not just wider gaps */
+@media (min-width: 961px) { .today-top + .track { margin-top: -24px; } }
+.tickets { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.news-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.prose-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); }
+.article-cover { max-height: 560px; }
+.article-body > p { max-width: 68ch; }
+.coach-windows i:nth-child(n+4) { display: none; }
+
+@media (min-width: 1200px) {
+  .coach { padding: 20px 22px 12px; }
+  .coach-windows { grid-template-columns: repeat(6, 1fr); gap: 9px; }
+  .coach-windows i:nth-child(n+4) { display: block; }
+  .coach-windows i { height: 27px; }
+  .coach strong { font-size: 30px; }
+  .coach-count { font-size: 15px; }
+  .toy-train .engine { width: 186px; }
+  .station-foot { font-size: 18px; }
+
+  .event-group { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; padding-top: 26px; border-top: 2px solid var(--ink); }
+  .event-group > h3 { position: sticky; top: 96px; align-self: start; font-size: 29px; }
+  .event-group .tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .event-group .ticket:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  .news-page .news-feed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 60px; }
+  .news-page .news-feed-item:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 60px; padding-top: 10px; }
+  .news-page .news-feed-item:first-child h2 { font-size: clamp(38px, 3.6vw, 58px); line-height: .98; }
+  .news-page .news-feed-item:first-child p { font-size: 18px; }
+}
+@media (min-width: 1360px) {
+  .brief-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .brief-list li:nth-child(2) { padding-top: 0; }
+  .brief-list li:nth-last-child(-n+2) { border: 0; padding-bottom: 0; }
+  .brief-list h3 { font-size: 26px; }
+}
+@media (max-width: 1100px) {
+  .shops { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-places .shops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .with-aside, .login-layout { grid-template-columns: minmax(0, 1fr); }
+  .city-facts { grid-template-columns: minmax(0, 1fr); }
+  .form-aside { position: static; }
+  .login-pitch .engine { display: none; }
+}
+@media (max-width: 860px) {
+  .shops { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .prose-layout { grid-template-columns: minmax(0, 1fr); }
+  .page-header > .container { grid-template-columns: minmax(0, 1fr); }
+  .page-sign { display: none; }
+  .how ol { grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: 26px; padding: 0 0 0 48px; }
+  .how ol::before { top: 6px; bottom: 0; left: 11px; right: auto; width: 6px; height: auto; }
+  .how li::before { top: 1px; left: -48px; }
+}
+@media (max-width: 540px) {
+  .shops, .home-places .shops { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .city-facts ul { grid-template-columns: minmax(0, 1fr); }
+  .city-facts h3 { margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes sign-swing { from { rotate: 13deg; } 28% { rotate: -8deg; } 52% { rotate: 4.5deg; } 74% { rotate: -2deg; } 90% { rotate: .8deg; } }
+  .page-sign { animation: sign-swing 1.8s ease-in-out .15s both; }
+  .awning { transition: height .45s var(--spring); }
+  .shop { transition: translate .35s var(--glide); }
+  .shop-window img { transition: scale .6s var(--glide); }
+  @media (hover: hover) {
+    .shop:hover { translate: 0 -5px; }
+    .shop:hover .awning { height: 60px; }
+    .shop:hover .shop-window img { scale: 1.06; }
+  }
+  @supports (animation-timeline: view()) {
+    @keyframes line-runs { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    @media (min-width: 761px) { .how ol::before { animation: line-runs linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; } }
+    .shop { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  }
+}

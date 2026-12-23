@@ -1,0 +1,60 @@
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+import { eventGroup, eventStatus } from "@/data/repositories";
+import { siliguri } from "@/config/city";
+import type { CityEvent } from "@/types/content";
+import { SaveButton } from "./personal/SaveButton";
+import { eventLocality } from "@/lib/eventFilters";
+
+const month = new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: siliguri.timezone });
+const day = new Intl.DateTimeFormat("en-IN", { day: "2-digit", timeZone: siliguri.timezone });
+
+export function EventList({ events, now, directory = false }: { events: CityEvent[]; now: Date; directory?: boolean }) {
+  if (!events.length) return <p className="empty-state">No upcoming events are listed right now.</p>;
+  const groups = Map.groupBy(events, event => eventGroup(event, now));
+  return Array.from(groups, ([group, items]) => (
+    <div key={group} className="event-group">
+      <h3 className="eyebrow">{group}</h3>
+      <ul>
+        {items.map(event => {
+          const start = new Date(event.startDate);
+          const end = new Date(event.endDate);
+          const status = eventStatus(event, now);
+          const confirmation = event.verificationStatus === "verified" ? "Organiser verified"
+            : event.verificationStatus === "illustrative" ? "Illustrative listing" : "Confirm details";
+          const times = event.startDate.includes("T")
+            ? `${new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(start)}${event.endDate.includes("T") ? `–${new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(end)}` : ""}`
+            : "";
+          return (
+            <li key={event.id}>
+              <div className="event-row">
+                <div className="date-block">
+                  <time dateTime={event.startDate}><strong>{day.format(start)}</strong> {month.format(start)}</time>
+                  {event.startDate.slice(0, 10) !== event.endDate.slice(0, 10) &&
+                    <time dateTime={event.endDate}>– {day.format(end)} {month.format(end)}</time>}
+                </div>
+                <div className="event-copy">
+                  <span className={`status ${status}`} aria-label={`Event status: ${status === "past" ? "Completed" : status}; ${confirmation}`}>{status === "past" ? "Completed" : status} · {confirmation}{directory && ` · ${event.category}`}</span>
+                  <h4><Link href={`/events/${event.slug}`}>{event.title}</Link></h4>
+                  <p>{event.venue} · {eventLocality(event)}</p>
+                  {times && <p><time dateTime={event.startDate}>{times}</time></p>}
+                  <p>{event.shortDescription ?? event.description}</p>
+                </div>
+                <div className="event-photo">
+                  <Image src={event.coverImage} width={160} height={110} sizes="(max-width: 650px) 76px, 160px" alt={event.imageAlt} />
+                  <span>Illustrative</span>
+                </div>
+                <div className="event-actions">
+                  <Link className="text-link" href={`/events/${event.slug}`} aria-label={`View details: ${event.title}`}>View details <ArrowUpRight size={17} /></Link>
+                  {directory && <a className="text-link" href={event.sourceUrl} aria-label={`Source: ${event.title}`}>Source <ArrowUpRight size={15} /></a>}
+                  <SaveButton item={{ type: "event", id: event.id, slug: event.slug }} title={event.title} />
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ));
+}

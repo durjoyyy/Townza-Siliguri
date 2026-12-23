@@ -1,0 +1,32 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight, CalendarDays, Martini, Newspaper, Utensils } from "lucide-react";
+import type { discoveryCategories } from "@/config/categories";
+
+const icons = { Restaurants: Utensils, Pubs: Martini, Events: CalendarDays, News: Newspaper };
+
+interface CategoryCardProps {
+  title: (typeof discoveryCategories)[number]["title"];
+  description: string;
+  href: string;
+  image: string;
+  loading?: "eager" | "lazy";
+}
+
+export function CategoryCard({ title, description, href, image, loading = "lazy" }: CategoryCardProps) {
+  const Icon = icons[title];
+  return (
+    <Link className="category-card" href={href}>
+      <span className="category-photo">
+        <Image src={image} alt="" fill sizes="(max-width: 760px) 50vw, 25vw"
+          loading={loading} className="category-card-image" />
+        <Icon size={24} aria-hidden="true" />
+      </span>
+      <span className="category-card-content">
+        <span className="category-card-title">{title}</span>
+        <span className="category-card-description">{description}</span>
+      </span>
+      <span className="category-card-arrow" aria-hidden="true"><ArrowUpRight size={18} /></span>
+    </Link>
+  );
+}

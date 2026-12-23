@@ -1,0 +1,62 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import type { CityEvent } from "@/types/content";
+import { eventStatus } from "@/data/repositories";
+import { eventDateRangeError, eventLocality } from "@/lib/eventFilters";
+
+type Props = {
+  events: CityEvent[];
+  now: Date;
+  filters: { category: string; area: string; price: string; status: string; when: string; from: string; to: string; query: string };
+};
+
+export function EventFilters({ events, now, filters }: Props) {
+  const router = useRouter();
+  const categories = [...new Set(events.map(event => event.category))].sort();
+  const areas = [...new Set(events.map(eventLocality))].sort();
+  const prices = [...new Set(events.map(event => event.priceType ?? (event.priceLabel ? (/free/i.test(event.priceLabel) ? "free" : "paid") : "unannounced")))];
+  const statuses = [...new Set(events.map(event => eventStatus(event, now)))];
+  const hasFilters = Object.values(filters).some(Boolean);
+
+  function apply(form: HTMLFormElement) {
+    const from = form.elements.namedItem("from");
+    const to = form.elements.namedItem("to");
+    if (from instanceof HTMLInputElement && to instanceof HTMLInputElement) {
+      const error = eventDateRangeError(from.value, to.value);
+      to.setCustomValidity(error);
+      if (error) {
+        to.reportValidity();
+        return;
+      }
+    }
+    const params = new URLSearchParams();
+    for (const [key, value] of new FormData(form)) if (typeof value === "string" && value.trim()) params.set(key, value.trim());
+    router.replace(`/events${params.size ? `?${params}` : ""}`, { scroll: false });
+  }
+
+  return <form className="directory-filters event-filters" onSubmit={(event: FormEvent<HTMLFormElement>) => { event.preventDefault(); apply(event.currentTarget); }}>
+    <label>Date
+      <select name="when" defaultValue={filters.when}>
+        <option value="">Any date</option>
+        <option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This weekend</option>
+        <option value="week">This week</option><option value="nextweek">Next week</option><option value="month">This month</option><option value="past">Past events</option>
+      </select>
+    </label>
+    <label>From<input type="date" name="from" defaultValue={filters.from} onChange={event => {
+      const to = event.currentTarget.form?.elements.namedItem("to");
+      if (to instanceof HTMLInputElement) to.setCustomValidity("");
+    }} /></label>
+    <label>To<input type="date" name="to" defaultValue={filters.to} onChange={event => event.currentTarget.setCustomValidity("")} /></label>
+    <label>Search<input type="search" name="q" defaultValue={filters.query} placeholder="Event, venue or organiser" /></label>
+    <label>Category<select name="category" defaultValue={filters.category}><option value="">All categories</option>{categories.map(value => <option key={value}>{value}</option>)}</select></label>
+    <label>Area<select name="area" defaultValue={filters.area}><option value="">All areas</option>{areas.map(value => <option key={value}>{value}</option>)}</select></label>
+    <label>Price<select name="price" defaultValue={filters.price}><option value="">Any price</option>{prices.map(value => <option key={value} value={value}>{value === "free" ? "Free" : value === "paid" ? "Paid" : "Price not announced"}</option>)}</select></label>
+    <label>Status<select name="status" defaultValue={filters.status}><option value="">Any status</option>{statuses.map(value => <option key={value} value={value}>{value === "past" ? "Completed" : value[0].toUpperCase() + value.slice(1)}</option>)}</select></label>
+    <button className="source-link" type="submit">Apply filters</button>
+    {hasFilters && <Link className="text-link" href="/events">Clear all</Link>}
+    {hasFilters && <div className="filter-chips" aria-label="Active filters">{Object.entries(filters).filter(([, value]) => value).map(([key, value]) => <span key={key}>{key === "status" && value === "past" ? "Completed" : value}</span>)}</div>}
+  </form>;
+}
