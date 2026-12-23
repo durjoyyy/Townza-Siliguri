@@ -32,11 +32,11 @@ export default async function TellUsPage({ searchParams }: { searchParams: Promi
 
   return <>
     <PageHeader title="Know something we don't?" icon={Megaphone}>
-      <p>Gigs, melas, matches, closed roads, new cafés. Tell us and we&apos;ll tell {city.name}. It&apos;s free.</p>
+      <p>Gigs, melas, matches, closed roads, new cafés. Share what&apos;s happening in {city.name}.</p>
     </PageHeader>
     <div className="section container with-aside">
       <div>
-      {open ? <TipForm key={kind} initialKind={kind} /> : <p className="empty-state">Tips aren&apos;t open yet. You can still <Link href="/events/submit">submit an event</Link> by signing in.</p>}
+      <TipForm key={kind} initialKind={kind} submissionsAvailable={open} />
       <p>Have a ticket link and full details? <Link className="text-link" href="/events/submit">Use the detailed event form</Link></p>
       {open && <details className="tip-inbox">
         <summary>Tips inbox ({tips.length}), only visible on your computer</summary>
@@ -51,12 +51,17 @@ export default async function TellUsPage({ searchParams }: { searchParams: Promi
       </details>}
       </div>
       <aside className="form-aside">
-        <h2>What happens next</h2>
-        <ol>
-          <li>You send us the details.</li>
-          <li>We check them with you or the source.</li>
-          <li>It goes on Townza, free, where people in {city.name} are looking for plans.</li>
-        </ol>
+        {open ? <>
+          <h2>What happens next</h2>
+          <ol>
+            <li>You send us the details.</li>
+            <li>We can check them with you or the source.</li>
+            <li>Suitable updates can be listed for free.</li>
+          </ol>
+        </> : <>
+          <h2>Suggestions are coming soon</h2>
+          <p>Explore the form now. We&apos;ll need to set up secure storage before we can accept your suggestions.</p>
+        </>}
       </aside>
     </div>
   </>;

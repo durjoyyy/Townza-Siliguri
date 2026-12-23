@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { tipKinds, type TipKind } from "@/lib/cityTips";
 
-export function TipForm({ initialKind }: { initialKind: TipKind }) {
+export function TipForm({ initialKind, submissionsAvailable }: { initialKind: TipKind; submissionsAvailable: boolean }) {
   const router = useRouter();
   const [kind, setKind] = useState<TipKind>(initialKind);
   const [busy, setBusy] = useState(false);
@@ -14,6 +14,10 @@ export function TipForm({ initialKind }: { initialKind: TipKind }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!submissionsAvailable) {
+      setError("Suggestions aren't being accepted yet. Nothing was sent or saved.");
+      return;
+    }
     const form = event.currentTarget;
     setBusy(true);
     setError("");
@@ -43,6 +47,7 @@ export function TipForm({ initialKind }: { initialKind: TipKind }) {
 
   return (
     <form className="tip-form" onSubmit={submit}>
+      {!submissionsAvailable && <p className="empty-state" role="status">You can explore this form, but suggestions aren&apos;t being accepted yet. Nothing entered here will be sent or saved.</p>}
       <fieldset className="tip-kinds">
         <legend>I want to share</legend>
         {tipKinds.map(option => (
@@ -60,7 +65,7 @@ export function TipForm({ initialKind }: { initialKind: TipKind }) {
       <label>Your phone or email<input name="contact" required maxLength={160} autoComplete="email" /></label>
       <p className="today-note">Only used to check the details with you. Never shown on Townza.</p>
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button className="tip-submit" type="submit" disabled={busy}>{busy ? "Sending…" : "Send it"}</button>
+      <button className="tip-submit" type="submit" disabled={busy || !submissionsAvailable}>{busy ? "Sending…" : submissionsAvailable ? "Send it" : "Submissions unavailable"}</button>
     </form>
   );
 }

@@ -36,8 +36,18 @@ export function LoginForm({ next, callbackError }: { next: string; callbackError
     setError(""); setBusy(true);
     const callback = new URL("/auth/callback", window.location.origin);
     callback.searchParams.set("next", next);
-    const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback.toString() } });
-    if (error) { setError("Google sign-in could not be started. Please try again."); setBusy(false); }
+    try {
+      const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback.toString() } });
+      if (error) {
+        console.error("Could not start Google sign-in:", error.code);
+        setError("Google sign-in could not be started. Please try again.");
+        setBusy(false);
+      }
+    } catch (error) {
+      console.error("Could not start Google sign-in:", error);
+      setError("Could not reach the sign-in service. Check your connection and try again.");
+      setBusy(false);
+    }
   }
 
   async function sendOtp() {

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { serverAuth } from "@/lib/auth/server";
 import { validateEventSubmission } from "@/lib/eventSubmission";
 
@@ -20,6 +21,9 @@ export async function POST(request: NextRequest) {
 
   const { data: { user }, error: authError } = await auth.auth.getUser();
   if (authError) {
+    if (isAuthSessionMissingError(authError)) {
+      return NextResponse.json({ error: "Sign in before submitting an event." }, { status: 401 });
+    }
     console.error("Could not verify event submitter", authError.code);
     return NextResponse.json({ error: "We could not verify your sign-in. Please sign in again and retry." }, { status: 503 });
   }

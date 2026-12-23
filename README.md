@@ -53,6 +53,6 @@ Search and recommendations use the local static catalogue. Event filters use Sil
 
 - **Live cities:** only cities in `liveCitySlugs` (`src/config/curationCities.ts`) can be selected. The other configured cities and their news feeds are kept; add a slug to launch one.
 - **Weather and AQI:** `src/lib/cityConditions.ts` reads Open-Meteo and caches each reading for 15 minutes. AQI is a modelled estimate on the US scale. The free API is for non-commercial use only, so get a paid plan before running ads, sponsorships or subscriptions.
-- **Tips:** `/tell-us` saves to `data/townza-tips.sqlite` in local development only. The file holds contact details and is ignored by Git. Production needs a hosted store and spam protection first.
+- **Tips:** anyone can view and fill in `/tell-us` without an account. Submissions are disabled in production until a secure hosted store and spam protection are available; local development saves to the ignored `data/townza-tips.sqlite`, which holds contact details.
 - **Demo offers:** kept in `src/data/offers.ts` and hidden by `siteConfig.showDemoOffers`.
 - **Previous homepage:** saved in `docs/archive/homepage-before-siliguri-today`.

@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="login-pitch">
       <div>
         <h2>Got something happening in town?</h2>
-        <p>Sign in to list an event with full details. Everything else on Townza, from tonight&apos;s plans to the news, works without an account.</p>
+        <p>Explore Townza and fill in our forms without an account. Sign in when you&apos;re ready to submit an event.</p>
       </div>
       <Engine />
     </div>

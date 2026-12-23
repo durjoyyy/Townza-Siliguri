@@ -99,7 +99,7 @@ export function EventSubmissionForm() {
     <label>Price or entry details (optional)<input maxLength={120} name="priceLabel" value={draft.priceLabel} onChange={event => update("priceLabel", event.target.value)} /></label>
     <label>Event or organiser source URL<input required type="url" maxLength={500} name="sourceUrl" placeholder="https://" value={draft.sourceUrl} onChange={event => update("sourceUrl", event.target.value)} /></label>
     <label>Ticket URL (optional)<input type="url" maxLength={500} name="ticketUrl" placeholder="https://" value={draft.ticketUrl} onChange={event => update("ticketUrl", event.target.value)} /></label>
-    <p>Submissions stay private until reviewed. Your sign-in is used to identify the submitter.</p>
+    <p>Anyone can fill in this form. Signing in is required to submit; your draft stays in this browser session. Submissions stay private until reviewed.</p>
     <button className="source-link" type="submit">{busy ? "Submitting..." : "Submit for review"}</button>
     </fieldset>
     {message && <p className="submission-message" role="status">{message}</p>}

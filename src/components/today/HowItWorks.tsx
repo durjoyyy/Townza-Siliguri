@@ -13,7 +13,7 @@ export function HowItWorks({ city }: { city: string }) {
         </li>
         <li>
           <h3>Tell us what we missed</h3>
-          <p>Send an event, an update or your own place. We check the details, then list it for free.</p>
+          <p>Explore our forms for sharing an event, an update or your own place. We&apos;ll show you when submissions are available.</p>
         </li>
       </ol>
     </section>

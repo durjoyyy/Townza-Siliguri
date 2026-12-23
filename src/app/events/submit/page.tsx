@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function SubmitEventPage() {
   const city = await getSelectedCity();
   return <>
-    <PageHeader title="List an event" icon={CalendarPlus}><p>Share the full details of an event in {city.name}. We review every submission before it appears.</p></PageHeader>
+    <PageHeader title="List an event" icon={CalendarPlus}><p>Fill in the details of an event in {city.name}. Submissions are reviewed before they appear.</p></PageHeader>
     <section className="section container with-aside">
       <div><EventSubmissionForm /></div>
       <aside className="form-aside">
